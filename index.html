@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Thanekar — Embedded Systems & IoT Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0A0F0D;
+    --bg-panel:#111A16;
+    --bg-panel-2:#0E1613;
+    --copper:#C87137;
+    --amber:#E8A33D;
+    --text-primary:#E8E6DE;
+    --text-muted:#8A9A91;
+    --line:#233129;
+    --radius:2px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+  body{
+    background:var(--bg-deep);
+    color:var(--text-primary);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(200,113,55,0.07) 1px, transparent 0);
+    background-size: 28px 28px;
+  }
+  a{color:inherit;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .display{font-family:'Space Grotesk', sans-serif;}
+
+  /* ---------- Rail / trace signature element ---------- */
+  .rail{
+    position:fixed;
+    left:0; top:0; bottom:0;
+    width:64px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    z-index:50;
+    pointer-events:none;
+  }
+  .rail svg{position:absolute; left:0; top:0; height:100%; width:100%;}
+  .rail-trace{
+    stroke:var(--line);
+    stroke-width:2;
+    fill:none;
+  }
+  .rail-trace-fill{
+    stroke:var(--copper);
+    stroke-width:2;
+    fill:none;
+    stroke-dasharray:1 1;
+    stroke-dashoffset:1;
+    transition:stroke-dashoffset 0.15s linear;
+  }
+  .rail-node{
+    position:absolute;
+    left:32px;
+    width:11px; height:11px;
+    border-radius:50%;
+    background:var(--bg-deep);
+    border:2px solid var(--line);
+    transform:translate(-50%,-50%);
+    transition:border-color .3s ease, background .3s ease, box-shadow .3s ease;
+  }
+  .rail-node.active{
+    border-color:var(--amber);
+    background:var(--amber);
+    box-shadow:0 0 10px 2px rgba(232,163,61,0.6);
+  }
+  .rail-label{
+    position:absolute;
+    left:46px;
+    transform:translateY(-50%);
+    font-size:10px;
+    letter-spacing:.08em;
+    color:var(--text-muted);
+    white-space:nowrap;
+    opacity:0;
+    transition:opacity .3s ease, color .3s ease;
+    pointer-events:auto;
+  }
+  .rail-node.active + .rail-label{opacity:1; color:var(--amber);}
+  @media (max-width: 860px){ .rail{display:none;} }
+
+  /* ---------- Layout ---------- */
+  .wrap{
+    margin-left:64px;
+    max-width:920px;
+    padding:0 32px;
+  }
+  @media (max-width:860px){ .wrap{margin-left:0; padding:0 20px;} }
+
+  section{
+    padding:120px 0 40px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  section:last-of-type{border-bottom:none;}
+
+  .designator{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.15em;
+    color:var(--copper);
+    margin-bottom:22px;
+  }
+  .designator::before{
+    content:"";
+    width:18px; height:1px;
+    background:var(--copper);
+  }
+
+  h1,h2,h3{font-family:'Space Grotesk', sans-serif; font-weight:600;}
+  h2{font-size:clamp(28px,4vw,38px); margin-bottom:28px; letter-spacing:-0.01em;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding-top:100px;
+    min-height:92vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.2em;
+    color:var(--text-muted);
+    margin-bottom:20px;
+  }
+  .hero-tag span{color:var(--amber);}
+  .hero h1{
+    font-size:clamp(40px,7vw,84px);
+    line-height:1.02;
+    letter-spacing:-0.02em;
+    margin-bottom:22px;
+  }
+  .hero h1 .accent{color:var(--copper);}
+  .hero p.role{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:clamp(14px,2vw,17px);
+    color:var(--text-muted);
+    max-width:560px;
+    margin-bottom:40px;
+  }
+  .hero-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  .pin{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 16px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.03em;
+    color:var(--text-primary);
+    text-decoration:none;
+    transition:border-color .2s ease, color .2s ease, background .2s ease;
+    background:var(--bg-panel);
+  }
+  .pin:hover{border-color:var(--amber); color:var(--amber); background:var(--bg-panel-2);}
+  .pin .dot{width:6px; height:6px; border-radius:50%; background:var(--copper);}
+
+  .hero-schematic{
+    position:absolute;
+    right:-40px; top:60px;
+    width:280px; height:280px;
+    opacity:.5;
+    pointer-events:none;
+  }
+  @media (max-width:860px){ .hero-schematic{display:none;} }
+
+  /* ---------- About ---------- */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:48px;
+  }
+  @media (max-width:700px){ .about-grid{grid-template-columns:1fr;} }
+  .about-text p{color:var(--text-muted); font-size:16px; margin-bottom:16px; max-width:56ch;}
+  .about-text strong{color:var(--text-primary); font-weight:600;}
+  .spec-table{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    border:1px solid var(--line);
+    background:var(--bg-panel);
+  }
+  .spec-row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .spec-row:last-child{border-bottom:none;}
+  .spec-row .k{color:var(--text-muted);}
+  .spec-row .v{color:var(--text-primary); text-align:right;}
+
+  /* ---------- Education timeline ---------- */
+  .timeline{position:relative; padding-left:26px;}
+  .timeline::before{
+    content:"";
+    position:absolute; left:4px; top:6px; bottom:6px;
+    width:1px;
+    background:var(--line);
+  }
+  .t-item{position:relative; padding-bottom:36px;}
+  .t-item:last-child{padding-bottom:0;}
+  .t-item::before{
+    content:"";
+    position:absolute; left:-26px; top:4px;
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--bg-deep);
+    border:2px solid var(--copper);
+  }
+  .t-year{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--copper); letter-spacing:.06em; margin-bottom:4px;}
+  .t-title{font-family:'Space Grotesk', sans-serif; font-size:19px; font-weight:600; margin-bottom:4px;}
+  .t-sub{color:var(--text-muted); font-size:14.5px;}
+
+  /* ---------- Experience ---------- */
+  .exp-item{
+    padding:26px 0;
+    border-top:1px solid var(--line);
+    display:grid;
+    grid-template-columns:200px 1fr;
+    gap:24px;
+  }
+  .exp-item:last-child{padding-bottom:0;}
+  @media (max-width:700px){ .exp-item{grid-template-columns:1fr; gap:8px;} }
+  .exp-period{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-muted); letter-spacing:.04em;}
+  .exp-role{font-family:'Space Grotesk', sans-serif; font-size:20px; font-weight:600; margin-bottom:10px;}
+  .exp-item ul{list-style:none;}
+  .exp-item li{
+    color:var(--text-muted);
+    font-size:14.5px;
+    padding-left:16px;
+    position:relative;
+    margin-bottom:8px;
+  }
+  .exp-item li::before{
+    content:"–";
+    position:absolute; left:0; color:var(--copper);
+  }
+
+  /* ---------- Projects ---------- */
+  .proj-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  @media (max-width:700px){ .proj-grid{grid-template-columns:1fr;} }
+  .proj-card{
+    background:var(--bg-panel);
+    padding:28px;
+    transition:background .2s ease;
+  }
+  .proj-card:hover{background:var(--bg-panel-2);}
+  .proj-id{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--amber); letter-spacing:.1em; margin-bottom:12px;}
+  .proj-title{font-family:'Space Grotesk', sans-serif; font-size:19px; font-weight:600; margin-bottom:6px;}
+  .proj-year{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--text-muted); margin-bottom:14px; display:block;}
+  .proj-desc{color:var(--text-muted); font-size:14px;}
+
+  /* ---------- Skills ---------- */
+  .skill-groups{display:flex; flex-direction:column; gap:26px;}
+  .skill-group-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.1em;
+    color:var(--text-muted);
+    margin-bottom:12px;
+    display:block;
+  }
+  .badges{display:flex; flex-wrap:wrap; gap:10px;}
+  .badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    padding:8px 14px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    color:var(--text-primary);
+    background:var(--bg-panel);
+  }
+
+  /* ---------- Contact / footer ---------- */
+  footer{padding:90px 0 60px;}
+  footer h2{margin-bottom:14px;}
+  footer p.sub{color:var(--text-muted); margin-bottom:36px; max-width:50ch;}
+  .contact-links{display:flex; flex-direction:column; gap:0; border-top:1px solid var(--line);}
+  .contact-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 4px;
+    border-bottom:1px solid var(--line);
+    text-decoration:none;
+    color:var(--text-primary);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    transition:color .2s ease, padding-left .2s ease;
+  }
+  .contact-row:hover{color:var(--amber); padding-left:10px;}
+  .contact-row .k{color:var(--text-muted); font-size:11px; letter-spacing:.1em;}
+  .foot-note{margin-top:50px; font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--text-muted); letter-spacing:.05em;}
+
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="rail">
+  <svg viewBox="0 0 64 3000" preserveAspectRatio="none">
+    <line class="rail-trace" x1="32" y1="0" x2="32" y2="3000"></line>
+  </svg>
+  <div id="railNodes"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero" id="sec-hero" data-label="TOP">
+    <div class="hero-tag mono">PART No. DT-2026-ECE &nbsp;·&nbsp; <span>STATUS: OPEN TO OPPORTUNITIES</span></div>
+    <h1>Dev Thanekar<br><span class="accent">Embedded &amp; IoT</span> Engineer</h1>
+    <p class="role">B.Tech student in Electronics &amp; Telecommunication Engineering at YCCE, Nagpur — building
+    connected hardware with Arduino, ESP32/ESP8266, and 8051 microcontrollers.</p>
+    <div class="hero-links">
+      <a class="pin" href="mailto:devthanekar62@gmail.com"><span class="dot"></span>devthanekar62@gmail.com</a>
+      <a class="pin" href="tel:+919021850337"><span class="dot"></span>+91 90218 50337</a>
+      <a class="pin" href="https://www.linkedin.com/in/dev-thanekar-422a60302" target="_blank" rel="noopener"><span class="dot"></span>LinkedIn</a>
+      <a class="pin" href="https://github.com/devthanekar" target="_blank" rel="noopener"><span class="dot"></span>GitHub</a>
+    </div>
+    <svg class="hero-schematic" viewBox="0 0 200 200" fill="none">
+      <rect x="60" y="60" width="80" height="80" rx="4" stroke="#C87137" stroke-width="1.2"/>
+      <circle cx="60" cy="70" r="2" fill="#E8A33D"/>
+      <circle cx="60" cy="90" r="2" fill="#E8A33D"/>
+      <circle cx="60" cy="110" r="2" fill="#E8A33D"/>
+      <circle cx="60" cy="130" r="2" fill="#E8A33D"/>
+      <line x1="0" y1="70" x2="60" y2="70" stroke="#233129" stroke-width="1.2"/>
+      <line x1="0" y1="90" x2="60" y2="90" stroke="#233129" stroke-width="1.2"/>
+      <line x1="0" y1="110" x2="60" y2="110" stroke="#233129" stroke-width="1.2"/>
+      <line x1="0" y1="130" x2="60" y2="130" stroke="#233129" stroke-width="1.2"/>
+      <line x1="140" y1="80" x2="200" y2="80" stroke="#233129" stroke-width="1.2"/>
+      <line x1="140" y1="120" x2="200" y2="120" stroke="#233129" stroke-width="1.2"/>
+      <circle cx="140" cy="80" r="2" fill="#8A9A91"/>
+      <circle cx="140" cy="120" r="2" fill="#8A9A91"/>
+      <text x="72" y="104" fill="#8A9A91" font-family="IBM Plex Mono" font-size="10">MCU</text>
+    </svg>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="sec-about" data-label="ABOUT">
+    <div class="designator">U1 — ABOUT</div>
+    <h2 class="reveal">Grounded in hardware,<br>tuned for the field.</h2>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I'm an Electronics &amp; Telecommunication Engineering student who likes to see ideas working on a breadboard
+        before they're finished on paper. My path started with a <strong>Diploma at Government Polytechnic College, Nagpur</strong>,
+        and continues now in a <strong>B.Tech at YCCE, Nagpur</strong>.</p>
+        <p>Along the way I've worked on <strong>LT switchboards and industrial automation</strong> at Ketron Industries,
+        and inspected <strong>automotive wiring harness systems</strong> at Dhoot Transmission — experience that keeps my
+        embedded projects honest about real-world wiring and reliability.</p>
+      </div>
+      <div class="spec-table reveal">
+        <div class="spec-row"><span class="k">LOCATION</span><span class="v">Nagpur, India</span></div>
+        <div class="spec-row"><span class="k">FOCUS</span><span class="v">Embedded Systems / IoT</span></div>
+        <div class="spec-row"><span class="k">CORE MCUs</span><span class="v">ESP32 · ESP8266 · 8051</span></div>
+        <div class="spec-row"><span class="k">PLATFORM</span><span class="v">Blynk IoT</span></div>
+        <div class="spec-row"><span class="k">STATUS</span><span class="v">B.Tech · 2024–2027</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="sec-education" data-label="EDUCATION">
+    <div class="designator">U2 — EDUCATION</div>
+    <h2 class="reveal">Education</h2>
+    <div class="timeline reveal">
+      <div class="t-item">
+        <div class="t-year">2024 – 2027</div>
+        <div class="t-title">B.Tech, Electronics &amp; Telecommunication Engineering</div>
+        <div class="t-sub">Yeshwantrao Chavan College of Engineering (YCCE), Nagpur</div>
+      </div>
+      <div class="t-item">
+        <div class="t-year">2021 – 2024</div>
+        <div class="t-title">Diploma, Electronics &amp; Telecommunication Engineering</div>
+        <div class="t-sub">Government Polytechnic College, Nagpur</div>
+      </div>
+      <div class="t-item">
+        <div class="t-year">2009 – 2021</div>
+        <div class="t-title">Secondary School Certificate (SSC)</div>
+        <div class="t-sub">Vishwas Madhyamik Vidyalaya, Nagpur</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="sec-experience" data-label="EXPERIENCE">
+    <div class="designator">U3 — EXPERIENCE</div>
+    <h2 class="reveal">Experience</h2>
+    <div class="reveal">
+      <div class="exp-item">
+        <div class="exp-period">Jan 2024 – Apr 2024</div>
+        <div>
+          <div class="exp-role">Ketron Industries</div>
+          <ul>
+            <li>Worked in electrical control panels and industrial automation</li>
+            <li>Focused on understanding Low Tension (LT) switchboards</li>
+            <li>Adapted quickly to new concepts despite limited prior exposure</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-period">May 2024 – Sept 2024</div>
+        <div>
+          <div class="exp-role">Dhoot Transmission Pvt. Ltd. — QA Inspector</div>
+          <ul>
+            <li>Design and testing of automotive wiring harness systems</li>
+            <li>Studied connector systems used in automotive applications</li>
+            <li>Learned wiring harness routing techniques in vehicles</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="sec-projects" data-label="PROJECTS">
+    <div class="designator">U4 — PROJECTS</div>
+    <h2 class="reveal">Projects</h2>
+    <div class="proj-grid reveal">
+      <div class="proj-card">
+        <div class="proj-id">PRJ / 01</div>
+        <div class="proj-title">Automatic Answer Book Digitization System</div>
+        <span class="proj-year">2026</span>
+        <p class="proj-desc">Captures high-quality images of each answer book page via camera, orders them correctly,
+        and compiles a single PDF — cutting manual effort and enabling easy digital storage and sharing.</p>
+      </div>
+      <div class="proj-card">
+        <div class="proj-id">PRJ / 02</div>
+        <div class="proj-title">IoT Based Accident Prevention System</div>
+        <span class="proj-year">2024</span>
+        <p class="proj-desc">Continuously monitors vehicle speed, obstacle distance, and driver condition via sensors,
+        issuing real-time alerts to help prevent accidents.</p>
+      </div>
+      <div class="proj-card">
+        <div class="proj-id">PRJ / 03</div>
+        <div class="proj-title">IoTLockX — Smart Door Lock System</div>
+        <span class="proj-year">2025</span>
+        <p class="proj-desc">ESP32-driven smart lock controlled through the Blynk app, using a servo motor to remotely
+        and securely lock and unlock a door.</p>
+      </div>
+      <div class="proj-card">
+        <div class="proj-id">PRJ / 04</div>
+        <div class="proj-title">Room Light Controller — 8051 Microcontroller</div>
+        <span class="proj-year">2025</span>
+        <p class="proj-desc">PIR-sensor-driven automated lighting system on the 8051 microcontroller that switches
+        room lights on or off based on detected motion.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="sec-skills" data-label="SKILLS">
+    <div class="designator">U5 — SKILLS</div>
+    <h2 class="reveal">Skills</h2>
+    <div class="skill-groups reveal">
+      <div>
+        <span class="skill-group-label">PROGRAMMING</span>
+        <div class="badges">
+          <span class="badge">C++ (Basic)</span>
+          <span class="badge">Python (Basic)</span>
+          <span class="badge">Embedded C</span>
+        </div>
+      </div>
+      <div>
+        <span class="skill-group-label">MICROCONTROLLERS</span>
+        <div class="badges">
+          <span class="badge">Arduino</span>
+          <span class="badge">ESP32</span>
+          <span class="badge">ESP8266</span>
+          <span class="badge">8051</span>
+        </div>
+      </div>
+      <div>
+        <span class="skill-group-label">TOOLS</span>
+        <div class="badges">
+          <span class="badge">Arduino IDE</span>
+        </div>
+      </div>
+      <div>
+        <span class="skill-group-label">IOT PLATFORMS</span>
+        <div class="badges">
+          <span class="badge">Blynk</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <footer id="sec-contact" data-label="CONTACT">
+    <div class="designator">U6 — CONTACT</div>
+    <h2 class="reveal">Let's connect a circuit.</h2>
+    <p class="sub reveal">Open to internships and roles in embedded systems, IoT, and hardware engineering.
+    Reach out through any of the pins below.</p>
+    <div class="contact-links reveal">
+      <a class="contact-row" href="mailto:devthanekar62@gmail.com"><span class="k">EMAIL</span><span>devthanekar62@gmail.com</span></a>
+      <a class="contact-row" href="tel:+919021850337"><span class="k">PHONE</span><span>+91 90218 50337</span></a>
+      <a class="contact-row" href="https://www.linkedin.com/in/dev-thanekar-422a60302" target="_blank" rel="noopener"><span class="k">LINKEDIN</span><span>dev-thanekar-422a60302</span></a>
+      <a class="contact-row" href="https://github.com/devthanekar" target="_blank" rel="noopener"><span class="k">GITHUB</span><span>devthanekar</span></a>
+    </div>
+    <div class="foot-note">© 2026 DEV THANEKAR — BUILT ON A SINGLE BOARD.</div>
+  </footer>
+
+</div>
+
+<script>
+  // Build rail nodes matched to sections
+  const sections = Array.from(document.querySelectorAll('section, footer[id]'));
+  const railNodes = document.getElementById('railNodes');
+  const svg = document.querySelector('.rail svg');
+  const fillLine = document.createElementNS('http://www.w3.org/2000/svg','line');
+  fillLine.setAttribute('class','rail-trace-fill');
+  fillLine.setAttribute('x1','32'); fillLine.setAttribute('x2','32');
+  fillLine.setAttribute('y1','0'); fillLine.setAttribute('y2','0');
+  svg.appendChild(fillLine);
+
+  function positionNodes(){
+    const railHeight = document.querySelector('.rail').offsetHeight;
+    svg.setAttribute('viewBox', `0 0 64 ${railHeight}`);
+    fillLine.setAttribute('y2','0');
+    railNodes.innerHTML = '';
+    sections.forEach(sec=>{
+      const rect = sec.getBoundingClientRect();
+      const top = rect.top + window.scrollY;
+      const mid = top + 40;
+      const node = document.createElement('div');
+      node.className = 'rail-node';
+      node.style.top = mid + 'px';
+      node.dataset.target = sec.id;
+      const label = document.createElement('div');
+      label.className = 'rail-label';
+      label.style.top = mid + 'px';
+      label.textContent = sec.dataset.label || '';
+      railNodes.appendChild(node);
+      railNodes.appendChild(label);
+    });
+  }
+  positionNodes();
+  window.addEventListener('resize', positionNodes);
+
+  function onScroll(){
+    const scrollY = window.scrollY + window.innerHeight * 0.35;
+    let activeIdx = 0;
+    sections.forEach((sec, i)=>{
+      const top = sec.getBoundingClientRect().top + window.scrollY;
+      if(scrollY >= top) activeIdx = i;
+    });
+    document.querySelectorAll('.rail-node').forEach((n,i)=>{
+      n.classList.toggle('active', i === activeIdx);
+    });
+    const activeNode = document.querySelectorAll('.rail-node')[activeIdx];
+    if(activeNode){
+      fillLine.setAttribute('y2', activeNode.style.top);
+    }
+    // reveal on scroll
+    document.querySelectorAll('.reveal').forEach(el=>{
+      const r = el.getBoundingClientRect();
+      if(r.top < window.innerHeight * 0.85){ el.classList.add('in'); }
+    });
+  }
+  window.addEventListener('scroll', onScroll);
+  window.addEventListener('load', onScroll);
+  onScroll();
+</script>
+
+</body>
+</html>
